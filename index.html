@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pinakshi & Co. — Creative Web & 3D Interactive Studio</title>
+    <meta name="description" content="Pinakshi & Co. builds high-converting websites, full-stack e-commerce stores, and interactive 3D WebGL experiences from Durgapur, India.">
+
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        alabaster: '#F0F1FA',
+                        obsidian: '#0B0C10',
+                        slateDark: '#363A48',
+                        night: '#07080D',
+                        silver: '#D0D5E6',
+                        cobalt: '#1A2FFB',
+                        cobaltHover: '#1324D4'
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Three.js r128 CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --bg-light: #F0F1FA;
+            --text-dark: #0B0C10;
+            --text-slate: #363A48;
+            --bg-dark: #07080D;
+            --text-white: #FFFFFF;
+            --text-silver: #D0D5E6;
+            --cobalt: #1A2FFB;
+        }
+
+        html, body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Accessible Focus Rings */
+        :focus-visible {
+            outline: 2px solid var(--cobalt);
+            outline-offset: 3px;
+        }
+
+        /* Custom Desktop Magnetic Cursor (Fine Pointer Only) */
+        @media (pointer: fine) {
+            body.has-cursor, body.has-cursor a, body.has-cursor button, body.has-cursor [data-cursor] {
+                cursor: none;
+            }
+        }
+
+        #cursor-dot {
+            position: fixed;
+            top: 0; left: 0;
+            width: 8px; height: 8px;
+            background: #1A2FFB;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.2s ease, transform 0.15s ease;
+        }
+
+        #cursor-ring {
+            position: fixed;
+            top: 0; left: 0;
+            width: 38px; height: 38px;
+            border: 1.5px solid rgba(26, 47, 251, 0.55);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            color: #FFFFFF;
+            transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                        height 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                        background-color 0.25s ease,
+                        border-color 0.25s ease;
+        }
+
+        #cursor-ring.is-hover {
+            width: 54px; height: 54px;
+            background: rgba(26, 47, 251, 0.12);
+            border-color: #1A2FFB;
+        }
+
+        #cursor-ring.is-view {
+            width: 84px; height: 84px;
+            background: #1A2FFB;
+            border-color: #1A2FFB;
+            box-shadow: 0 12px 30px rgba(26, 47, 251, 0.35);
+        }
+
+        /* Preloader */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            background: #07080D;
+            color: #FFFFFF;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.75rem;
+            cursor: pointer;
+            transition: transform 0.85s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        #preloader.is-done {
+            transform: translateY(-100%);
+            pointer-events: none;
+        }
+
+        /* Header Dynamic Light / Dark Frosted States */
+        #site-header {
+            background-color: rgba(240, 241, 250, 0.84);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(11, 12, 16, 0.08);
+            color: #0B0C10;
+            transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+        }
+        #site-header.header-dark {
+            background-color: rgba(7, 8, 13, 0.84);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            color: #FFFFFF;
+        }
+        #site-header.header-dark .hdr-pill {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.18);
+            color: #FFFFFF;
+        }
+        #site-header.header-dark .hdr-pill:hover {
+            background-color: #1A2FFB;
+            border-color: #1A2FFB;
+            color: #FFFFFF;
+        }
+
+        /* Hero Readability Radial Glow behind Text */
+        .hero-readability-scrim {
+            background: radial-gradient(ellipse at 30% 45%, rgba(240, 241, 250, 0.94) 0%, rgba(240, 241, 250, 0.78) 55%, rgba(240, 241, 250, 0) 100%);
+        }
+
+        /* Sound Equalizer Bars */
+        .eq-bar {
+            width: 2.5px;
+            border-radius: 99px;
+            background: currentColor;
+            transition: height 0.2s ease;
+        }
+        .sound-on .eq-bar:nth-child(1) { animation: eqAnim 0.7s ease-in-out infinite alternate; }
+        .sound-on .eq-bar:nth-child(2) { animation: eqAnim 0.45s ease-in-out infinite alternate 0.1s; }
+        .sound-on .eq-bar:nth-child(3) { animation: eqAnim 0.85s ease-in-out infinite alternate 0.2s; }
+        .sound-on .eq-bar:nth-child(4) { animation: eqAnim 0.55s ease-in-out infinite alternate 0.05s; }
+        @keyframes eqAnim {
+            0% { height: 4px; }
+            100% { height: 14px; }
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Project Card Hover Zoom */
+        .work-card .work-art {
+            transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .work-card:hover .work-art {
+            transform: scale(1.05);
+        }
+
+        /* Capabilities Accordion */
+        .cap-body {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: max-height 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+        }
+        .cap-row.is-open .cap-body {
+            max-height: 360px;
+            opacity: 1;
+        }
+        .cap-row.is-open .cap-icon {
+            transform: rotate(45deg);
+            color: #1A2FFB;
+        }
+
+        /* Kinetic Marquee */
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marqueeScroll 24s linear infinite;
+        }
+        .marquee-track:hover {
+            animation-play-state: paused;
+        }
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Fullscreen Menu Overlay */
+        #menu-overlay {
+            clip-path: circle(0% at 94% 4%);
+            transition: clip-path 0.7s cubic-bezier(0.77, 0, 0.175, 1);
+            pointer-events: none;
+        }
+        #menu-overlay.is-open {
+            clip-path: circle(150% at 94% 4%);
+            pointer-events: auto;
+        }
+
+        /* Toast */
+        #toast {
+            transform: translate(-50%, 140%);
+            opacity: 0;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+        }
+        #toast.is-visible {
+            transform: translate(-50%, 0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-alabaster text-obsidian selection:bg-cobalt selection:text-white">
+
+    <!-- ==================== 1. MINIMAL PRELOADER ==================== -->
+    <div id="preloader" role="status" aria-label="Loading Pinakshi & Co. Click to skip" onclick="dismissPreloader()">
+        <div class="flex items-center justify-between max-w-[1440px] w-full mx-auto">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-cobalt"></span>
+                <span class="font-bold text-base sm:text-lg tracking-tight text-white">PINAKSHI &amp; CO.</span>
+            </div>
+            <span class="font-mono text-xs text-silver uppercase tracking-widest">CLICK TO SKIP</span>
+        </div>
+
+        <div class="max-w-[1440px] w-full mx-auto my-auto">
+            <div class="flex items-end justify-between gap-4 pb-4 border-b border-white/15">
+                <p class="font-mono text-xs sm:text-sm uppercase tracking-widest text-silver">LOADING 3D STUDIO</p>
+                <span id="preloader-num" class="font-mono text-5xl sm:text-7xl font-medium text-white tracking-tight">00%</span>
+            </div>
+            <div class="w-full h-[3px] bg-white/15 rounded-full mt-4 overflow-hidden">
+                <div id="preloader-bar" class="h-full bg-cobalt w-0 transition-all duration-100"></div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between max-w-[1440px] w-full mx-auto font-mono text-xs text-silver uppercase tracking-widest">
+            <span>DURGAPUR • INDIA</span>
+            <span>CREATIVE WEB &amp; 3D</span>
+        </div>
+    </div>
+
+    <!-- ==================== CUSTOM DESKTOP CURSOR ==================== -->
+    <div id="cursor-dot" class="hidden md:block"></div>
+    <div id="cursor-ring" class="hidden md:flex"><span id="cursor-text"></span></div>
+
+    <!-- ==================== 2. FIXED ARCHITECTURAL HEADER ==================== -->
+    <header id="site-header" class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-8 py-3.5">
+        <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-3">
+            <!-- Left: Bold Geometric Wordmark -->
+            <a href="#hero" class="flex items-center gap-2.5 font-extrabold text-base sm:text-lg tracking-tight" data-cursor="hover">
+                <span class="w-2.5 h-2.5 rounded-full bg-cobalt shrink-0"></span>
+                <span>PINAKSHI &amp; CO.</span>
+            </a>
+
+            <!-- Right: Sound Toggle + Let's Talk + Menu -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="sound-btn" type="button" aria-label="Toggle studio ambient sound"
+                    class="hdr-pill flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-white/80 border border-obsidian/15 text-obsidian font-mono text-xs font-medium uppercase tracking-wider hover:border-cobalt transition-colors"
+                    data-cursor="hover">
+                    <span class="flex items-end gap-[2.5px] h-3.5">
+                        <span class="eq-bar h-1"></span>
+                        <span class="eq-bar h-2"></span>
+                        <span class="eq-bar h-1.5"></span>
+                        <span class="eq-bar h-1"></span>
+                    </span>
+                    <span id="sound-label" class="hidden sm:inline">SOUND OFF</span>
+                </button>
+
+                <button type="button" onclick="openTalkModal()"
+                    class="hidden sm:flex items-center gap-2 px-5 py-2.5 rounded-full bg-cobalt text-white font-mono text-xs font-medium uppercase tracking-wider hover:bg-obsidian transition-colors shadow-sm"
+                    data-cursor="hover">
+                    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                    <span>LET'S TALK</span>
+                </button>
+
+                <button id="menu-toggle" type="button" aria-label="Toggle navigation menu"
+                    class="hdr-pill flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-white/90 border border-obsidian/15 text-obsidian font-mono text-xs font-medium uppercase tracking-wider hover:bg-cobalt hover:text-white hover:border-cobalt transition-colors"
+                    data-cursor="hover">
+                    <span id="menu-label">MENU</span>
+                    <span id="menu-symbol" class="text-base leading-none">+</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 9A. FULLSCREEN LUSION MENU OVERLAY ==================== -->
+    <nav id="menu-overlay" aria-label="Main Navigation"
+        class="fixed inset-0 z-40 bg-night text-white flex flex-col justify-between px-6 sm:px-12 lg:px-20 pt-28 pb-10 overflow-y-auto">
+        <div class="max-w-[1440px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 my-auto">
+            <div class="lg:col-span-8 flex flex-col gap-3 sm:gap-4">
+                <span class="font-mono text-xs uppercase tracking-widest text-silver mb-2">NAVIGATION</span>
+                <a href="#hero" onclick="closeMenu()" class="group flex items-baseline gap-4 text-4xl sm:text-6xl font-extrabold tracking-tight text-white hover:text-cobalt transition-colors" data-cursor="hover">
+                    <span class="font-mono text-xs text-silver group-hover:text-cobalt">01</span>
+                    <span class="group-hover:translate-x-2 transition-transform">Home</span>
+                </a>
+                <a href="#work" onclick="closeMenu()" class="group flex items-baseline gap-4 text-4xl sm:text-6xl font-extrabold tracking-tight text-white hover:text-cobalt transition-colors" data-cursor="hover">
+                    <span class="font-mono text-xs text-silver group-hover:text-cobalt">02</span>
+                    <span class="group-hover:translate-x-2 transition-transform">Work</span>
+                </a>
+                <a href="#capabilities" onclick="closeMenu()" class="group flex items-baseline gap-4 text-4xl sm:text-6xl font-extrabold tracking-tight text-white hover:text-cobalt transition-colors" data-cursor="hover">
+                    <span class="font-mono text-xs text-silver group-hover:text-cobalt">03</span>
+                    <span class="group-hover:translate-x-2 transition-transform">Capabilities</span>
+                </a>
+                <button type="button" onclick="closeMenu(); openReelModal();" class="text-left group flex items-baseline gap-4 text-4xl sm:text-6xl font-extrabold tracking-tight text-white hover:text-cobalt transition-colors" data-cursor="hover">
+                    <span class="font-mono text-xs text-silver group-hover:text-cobalt">04</span>
+                    <span class="group-hover:translate-x-2 transition-transform">Showreel</span>
+                </button>
+                <a href="#footer" onclick="closeMenu()" class="group flex items-baseline gap-4 text-4xl sm:text-6xl font-extrabold tracking-tight text-white hover:text-cobalt transition-colors" data-cursor="hover">
+                    <span class="font-mono text-xs text-silver group-hover:text-cobalt">05</span>
+                    <span class="group-hover:translate-x-2 transition-transform">Contact</span>
+                </a>
+            </div>
+
+            <div class="lg:col-span-4 flex flex-col justify-end gap-6 border-t lg:border-t-0 lg:border-l border-white/15 pt-8 lg:pt-0 lg:pl-12">
+                <div>
+                    <p class="font-mono text-xs uppercase tracking-widest text-silver mb-2">STUDIO</p>
+                    <p class="text-base text-white font-medium">Durgapur, West Bengal, India<br>Working with ambitious brands globally.</p>
+                </div>
+                <div>
+                    <p class="font-mono text-xs uppercase tracking-widest text-silver mb-2">DIRECT CONTACT</p>
+                    <a href="mailto:pinakih25@gmail.com" class="block text-base font-semibold text-white hover:text-cobalt transition-colors">pinakih25@gmail.com</a>
+                    <a href="https://wa.me/917364898485" target="_blank" rel="noopener noreferrer" class="block text-base font-medium text-silver hover:text-white mt-1">+91 73648 98485 (WhatsApp)</a>
+                </div>
+                <button type="button" onclick="closeMenu(); openTalkModal();"
+                    class="w-full sm:w-auto px-7 py-4 rounded-full bg-cobalt text-white font-mono text-xs font-medium uppercase tracking-widest hover:bg-white hover:text-obsidian transition-colors"
+                    data-cursor="hover">
+                    START A CONVERSATION →
+                </button>
+            </div>
+        </div>
+        <div class="max-w-[1440px] w-full mx-auto flex flex-wrap justify-between gap-4 pt-6 border-t border-white/15 font-mono text-xs text-silver">
+            <span>© 2026 PINAKSHI &amp; CO.</span>
+            <span>CREATIVE WEB • E-COMMERCE • 3D</span>
+        </div>
+    </nav>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main>
+        <!-- ==================== 3. HERO SECTION (HIGH-READABILITY 3D STAGE) ==================== -->
+        <section id="hero" data-theme="light" class="relative min-h-screen flex flex-col justify-between bg-alabaster overflow-hidden pt-24 pb-8 px-4 sm:px-8 lg:px-14">
+            <!-- Three.js 3D WebGL Canvas (Scoped cleanly inside Hero) -->
+            <canvas id="hero-webgl" class="absolute inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+
+            <!-- Architectural Corner "+" Crosshairs -->
+            <span class="pointer-events-none absolute top-24 left-4 sm:left-8 font-mono text-sm text-slateDark/60 z-10">+</span>
+            <span class="pointer-events-none absolute top-24 right-4 sm:right-8 font-mono text-sm text-slateDark/60 z-10">+</span>
+            <span class="pointer-events-none absolute bottom-20 left-4 sm:left-8 font-mono text-sm text-slateDark/60 z-10 hidden sm:block">+</span>
+            <span class="pointer-events-none absolute bottom-20 right-4 sm:right-8 font-mono text-sm text-slateDark/60 z-10 hidden sm:block">+</span>
+
+            <!-- High-Contrast Foreground Editorial Block -->
+            <div class="relative z-10 max-w-[1440px] w-full mx-auto my-auto py-8 sm:py-12">
+                <div class="hero-readability-scrim rounded-3xl p-4 sm:p-8 lg:p-10 max-w-3xl">
+                    <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/95 border border-obsidian/10 shadow-sm mb-6">
+                        <span class="w-2 h-2 rounded-full bg-cobalt"></span>
+                        <span class="font-mono text-xs font-medium uppercase tracking-wider text-obsidian">
+                            CREATIVE WEB &amp; 3D INTERACTIVE STUDIO
+                        </span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-6xl lg:text-[4.5rem] font-extrabold leading-[1.05] tracking-[-0.03em] text-obsidian">
+                        We build <span class="text-cobalt">digital experiences</span> that move people &amp; grow brands.
+                    </h1>
+
+                    <p class="mt-6 text-base sm:text-lg text-slateDark font-medium leading-relaxed max-w-2xl">
+                        Pinakshi &amp; Co. combines Swiss-grade UI clarity, full-stack e-commerce engineering, and real-time 3D WebGL craft to launch websites that are effortless to read and impossible to forget.
+                    </p>
+
+                    <div class="mt-8 flex flex-wrap items-center gap-3.5">
+                        <a href="#work"
+                            class="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-obsidian text-white font-mono text-xs font-medium uppercase tracking-widest hover:bg-cobalt transition-colors shadow-md"
+                            data-cursor="hover">
+                            <span>EXPLORE WORK</span>
+                            <span>↓</span>
+                        </a>
+                        <button type="button" onclick="openTalkModal()"
+                            class="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-white border border-obsidian/20 text-obsidian font-mono text-xs font-medium uppercase tracking-widest hover:border-cobalt hover:text-cobalt transition-colors"
+                            data-cursor="hover">
+                            <span>START A PROJECT</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Hero Bar -->
+            <div class="relative z-10 max-w-[1440px] w-full mx-auto pt-5 border-t border-obsidian/15 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <a href="#manifesto" class="font-mono text-xs font-medium uppercase tracking-widest text-obsidian hover:text-cobalt transition-colors flex items-center gap-2" data-cursor="hover">
+                    <span>SCROLL TO EXPLORE</span>
+                    <span class="animate-bounce inline-block">↓</span>
+                </a>
+
+                <button type="button" onclick="openReelModal()"
+                    class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-white border border-obsidian/15 text-obsidian font-mono text-xs font-medium uppercase tracking-wider hover:bg-cobalt hover:text-white hover:border-cobalt transition-colors shadow-sm"
+                    data-cursor="hover">
+                    <span>▶</span>
+                    <span>WATCH SHOWREEL</span>
+                </button>
+
+                <span class="font-mono text-xs font-medium uppercase tracking-wider text-slateDark">
+                    DURGAPUR • INDIA / AVAILABLE FOR PROJECTS
+                </span>
+            </div>
+        </section>
+
+        <!-- ==================== 4. STUDIO MANIFESTO & INTERACTIVE SHOWREEL CARD ==================== -->
+        <section id="manifesto" data-theme="light" class="py-20 sm:py-32 px-4 sm:px-8 lg:px-14 bg-alabaster">
+            <div class="max-w-[1440px] mx-auto">
+                <!-- Two-Column Editorial Split -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start mb-16 sm:mb-24 reveal">
+                    <div class="lg:col-span-6">
+                        <p class="font-mono text-xs font-medium uppercase tracking-widest text-cobalt mb-3">01 / STUDIO MANIFESTO</p>
+                        <h2 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.06] tracking-[-0.03em] text-obsidian">
+                            Beyond Visions.<br>Within Reach.
+                        </h2>
+                    </div>
+
+                    <div class="lg:col-span-6 flex flex-col gap-6">
+                        <p class="text-base sm:text-lg text-slateDark leading-relaxed">
+                            <strong class="text-obsidian font-bold">Pinakshi &amp; Co.</strong> is a creative web development and digital production studio crafting high-converting websites, full-stack e-commerce stores, and interactive 3D web experiences. We obsess over typography, contrast, and 60fps performance so every visitor enjoys a seamless journey from first click to checkout.
+                        </p>
+                        <div>
+                            <a href="#capabilities"
+                                class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-obsidian text-white font-mono text-xs font-medium uppercase tracking-widest hover:bg-cobalt transition-colors"
+                                data-cursor="hover">
+                                <span>ABOUT US</span>
+                                <span>→</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Studio Showreel Showcase Card (24px rounded) -->
+                <div onclick="openReelModal()" role="button" tabindex="0" aria-label="Play Studio Showreel 01:24"
+                    class="relative rounded-[24px] overflow-hidden bg-night aspect-[16/10] sm:aspect-[16/8.5] shadow-2xl border border-obsidian/10 cursor-pointer group reveal"
+                    data-cursor="view">
+                    <!-- Live Procedural Showreel Preview Canvas -->
+                    <canvas id="reel-preview-canvas" class="w-full h-full block"></canvas>
+
+                    <!-- Centered Frosted Play Pill -->
+                    <div class="absolute inset-0 flex items-center justify-center p-4">
+                        <div class="flex items-center gap-3 px-6 sm:px-8 py-4 rounded-full bg-white/95 text-obsidian font-mono text-xs sm:text-sm font-semibold uppercase tracking-widest shadow-2xl group-hover:bg-cobalt group-hover:text-white transition-all duration-300">
+                            <span class="text-base">▶</span>
+                            <span>PLAY REEL 01:24</span>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Dark Gradient Scrim + Crisp Readable Caption -->
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-night/95 via-night/70 to-transparent p-5 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                        <div>
+                            <p class="font-mono text-xs uppercase tracking-widest text-silver">PINAKSHI &amp; CO. • 2026 REEL</p>
+                            <p class="text-base sm:text-lg font-bold text-white mt-0.5">WebGL Craft, Full-Stack Commerce &amp; Interactive Product Design</p>
+                        </div>
+                        <span class="font-mono text-xs uppercase tracking-wider text-white bg-cobalt px-3 py-1 rounded-full self-start sm:self-auto">60FPS LIVE</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 5. FEATURED WORK (ASYMMETRIC 2-COLUMN GRID) ==================== -->
+        <section id="work" data-theme="light" class="py-20 sm:py-32 px-4 sm:px-8 lg:px-14 bg-alabaster">
+            <div class="max-w-[1440px] mx-auto">
+                <!-- Header + Interactive Category Filters -->
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14 sm:mb-20 reveal">
+                    <div class="max-w-2xl">
+                        <p class="font-mono text-xs font-medium uppercase tracking-widest text-cobalt mb-3">02 / SELECTED PROJECTS</p>
+                        <h2 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.03em] text-obsidian">FEATURED WORK</h2>
+                        <p class="mt-4 text-base text-slateDark leading-relaxed">
+                            Explore our latest launches across full-stack e-commerce, luxury brand portals, real-time AI interfaces, and 3D WebGL experiences.
+                        </p>
+                    </div>
+
+                    <!-- Category Filter Pills -->
+                    <div id="work-filters" class="flex flex-wrap gap-2" role="tablist" aria-label="Filter projects by category">
+                        <button type="button" data-filter="all" class="filter-btn px-4 py-2.5 rounded-full bg-cobalt text-white font-mono text-xs font-medium uppercase tracking-wider transition-colors" data-cursor="hover">All</button>
+                        <button type="button" data-filter="ecommerce" class="filter-btn px-4 py-2.5 rounded-full bg-white border border-obsidian/15 text-obsidian font-mono text-xs font-medium uppercase tracking-wider hover:border-cobalt transition-colors" data-cursor="hover">E-Commerce</button>
+                        <button type="button" data-filter="web" class="filter-btn px-4 py-2.5 rounded-full bg-white border border-obsidian/15 text-obsidian font-mono text-xs font-medium uppercase tracking-wider hover:border-cobalt transition-colors" data-cursor="hover">Web Design</button>
+                        <button type="button" data-filter="3d" class="filter-btn px-4 py-2.5 rounded-full bg-white border border-obsidian/15 text-obsidian font-mono text-xs font-medium uppercase tracking-wider hover:border-cobalt transition-colors" data-cursor="hover">3D &amp; Interactive</button>
+                    </div>
+                </div>
+
+                <!-- Asymmetric 2-Column Editorial Grid -->
+                <div id="work-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-14">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 6. DARK MODE — CAPABILITIES & PROCESS (#07080D) ==================== -->
+        <section id="capabilities" data-theme="dark" class="relative py-24 sm:py-36 px-4 sm:px-8 lg:px-14 bg-night text-white overflow-hidden">
+            <!-- Low-opacity (0.35) Calm Particle Drift Canvas -->
+            <canvas id="dark-particles" class="absolute inset-0 w-full h-full pointer-events-none opacity-35 z-0" aria-hidden="true"></canvas>
+
+            <div class="relative z-10 max-w-[1440px] mx-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16 sm:mb-20 reveal">
+                    <div class="lg:col-span-7">
+                        <p class="font-mono text-xs font-medium uppercase tracking-widest text-cobalt mb-3">03 / CAPABILITIES &amp; PROCESS</p>
+                        <h2 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.03em] text-white">What We Craft</h2>
+                    </div>
+                    <div class="lg:col-span-5 flex items-end">
+                        <p class="text-base text-silver leading-relaxed">
+                            From initial wireframes to cloud deployment, every deliverable is engineered for crisp legibility, fast load times, and measurable business growth.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 4 Interactive Expandable Capability Rows -->
+                <div class="border-t border-white/15">
+                    <!-- Row 01 -->
+                    <div class="cap-row is-open border-b border-white/15 py-7 sm:py-9 cursor-pointer group" onclick="toggleCap(this)" data-cursor="hover">
+                        <div class="flex items-center justify-between gap-4">
+                            <div class="flex items-baseline gap-4 sm:gap-8">
+                                <span class="font-mono text-sm font-medium text-cobalt">01</span>
+                                <h3 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white group-hover:text-silver transition-colors">
+                                    Creative Web Design &amp; UI Systems
+                                </h3>
+                            </div>
+                            <span class="cap-icon font-mono text-2xl sm:text-3xl text-silver transition-transform duration-300">+</span>
+                        </div>
+                        <div class="cap-body">
+                            <div class="pt-5 sm:pl-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                                <p class="lg:col-span-7 text-base text-silver leading-relaxed">
+                                    High-contrast Swiss neo-grotesque design systems, editorial layouts, and responsive component libraries built to convert visitors on mobile and desktop.
+                                </p>
+                                <div class="lg:col-span-5 flex flex-col gap-3">
+                                    <p class="font-mono text-xs uppercase tracking-wider text-white">TIMELINE: 2–3 WEEKS</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs">Figma Systems</span>
+                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs">Tailwind CSS</span>
+                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs">WCAG AAA</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 02 -->
+                    <div class="cap-row border-b border-white/15 py-7 sm:py-9 cursor-pointer group" onclick="toggleCap(this)" data-cursor="hover">
+                        <div class="flex items-center justify-between gap-4">
+                            <div class="flex items-baseline gap-4 sm:gap-8">
+                                <span class="font-mono text-sm font-medium text-cobalt">02</span>
+                                <h3 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white group-hover:text-silver transition-colors">
+                                    Full-Stack &amp; E-Commerce Platforms
+                                </h3>
+                            </div>
+                            <span class="cap-icon font-mono text-2xl sm:text-3xl text-silver transition-transform duration-300">+</span>
+                        </div>
+                        <div class="cap-body">
+                            <div class="pt-5 sm:pl-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                                <p class="lg:col-span-7 text-base text-silver leading-relaxed">
+                                    Custom online storefronts with instant search, Razorpay/UPI checkout integration, real-time MongoDB inventory sync, and easy-to-use admin dashboards.
+                                </p>
+                                <div class="lg:col-span-5 flex flex-col gap-3">
+                                    <p class="font-mono text-xs uppercase tracking-wider text-white">TIMELINE: 3–6 WEEKS</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs">Node.js / Express</span>
+                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs">MongoDB Atlas</span>
+                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs">Razorpay API</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 03 -->
+                    <div class="cap-row border-b border-white/15 py-7 sm:py-9 cursor-pointer group" onclick="toggleCap(this)" data-cursor="hover">
+                        <div class="flex items-center justify-between gap-4">
+                            <div class="flex items-baseline gap-4 sm:gap-8">
+                                <span class="font-mono text-sm font-medium text-cobalt">03</span>
+                                <h3 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white group-hover:text-silver transition-colors">
+                                    Interactive 3D &amp; WebGL Experiences
+                                </h3>
+                            </div>
+                            <span class="cap-icon font-mono text-2xl sm:text-3xl text-silver transition-transform duration-300">+</span>
+                        </div>
+                        <div class="cap-body">
+                            <div class="pt-5 sm:pl-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                                <p class="lg:col-span-7 text-base text-silver leading-relaxed">
+                                    Real-time Three.js product showcases, scroll-choreographed 3D scenes, and lightweight browser PWAs tuned for smooth 60fps performance on smartphones.
+                                </p>
+                                <div class="lg:col-span-5 flex flex-col gap-3">
+                                    <p class="font-mono text-xs uppercase tracking-wider text-white">TIMELINE: 3–5 WEEKS</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs">Three.js / WebGL</span>
+                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs">Web Audio API</span>
+                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs">60fps Motion</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 04 -->
+                    <div class="cap-row border-b border-white/15 py-7 sm:py-9 cursor-pointer group" onclick="toggleCap(this)" data-cursor="hover">
+                        <div class="flex items-center justify-between gap-4">
+                            <div class="flex items-baseline gap-4 sm:gap-8">
+                                <span class="font-mono text-sm font-medium text-cobalt">04</span>
+                                <h3 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white group-hover:text-silver transition-colors">
+                                    Performance, SEO &amp; Scalable Deployment
+                                </h3>
+                            </div>
+                            <span class="cap-icon font-mono text-2xl sm:text-3xl text-silver transition-transform duration-300">+</span>
+                        </div>
+                        <div class="cap-body">
+                            <div class="pt-5 sm:pl-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                                <p class="lg:col-span-7 text-base text-silver leading-relaxed">
+                                    Core Web Vitals optimization, semantic technical SEO, automated CI/CD cloud hosting, and enterprise security hardening for zero-downtime launches.
+                                </p>
+                                <div class="lg:col-span-5 flex flex-col gap-3">
+                                    <p class="font-mono text-xs uppercase tracking-wider text-white">TIMELINE: 1–2 WEEKS</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs">Technical SEO</span>
+                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs">Cloudflare / VPS</span>
+                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs">Lighthouse 98+</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 7. SIGNATURE LUSION MONUMENTAL CTA BAND & MARQUEE ==================== -->
+        <section id="cta-band" data-theme="light" class="py-16 sm:py-24 px-4 sm:px-8 lg:px-14 bg-alabaster">
+            <div class="max-w-[1440px] mx-auto rounded-[28px] sm:rounded-[36px] bg-cobalt text-white overflow-hidden shadow-2xl reveal">
+                <!-- Kinetic Marquee -->
+                <div class="border-b border-white/20 py-4 overflow-hidden select-none">
+                    <div class="marquee-track font-mono text-xs sm:text-sm font-medium uppercase tracking-[0.2em] text-white/95">
+                        <span class="px-4">LET'S BUILD SOMETHING ICONIC • PINAKSHI &amp; CO. •</span>
+                        <span class="px-4">LET'S BUILD SOMETHING ICONIC • PINAKSHI &amp; CO. •</span>
+                        <span class="px-4">LET'S BUILD SOMETHING ICONIC • PINAKSHI &amp; CO. •</span>
+                        <span class="px-4">LET'S BUILD SOMETHING ICONIC • PINAKSHI &amp; CO. •</span>
+                    </div>
+                </div>
+
+                <!-- Bold Centered Headline + High-Contrast Button -->
+                <div class="px-6 sm:px-12 lg:px-20 py-16 sm:py-24 text-center">
+                    <h2 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.08] tracking-[-0.03em] text-white max-w-4xl mx-auto">
+                        Have a project in mind? Let's make it unforgettable.
+                    </h2>
+                    <div class="mt-10 flex justify-center">
+                        <button type="button" onclick="openTalkModal()"
+                            class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-white text-obsidian font-mono text-xs sm:text-sm font-semibold uppercase tracking-widest hover:bg-obsidian hover:text-white transition-colors shadow-xl"
+                            data-cursor="hover">
+                            <span>START A CONVERSATION</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== 8. CLEAN ARCHITECTURAL FOOTER (#07080D) ==================== -->
+    <footer id="footer" data-theme="dark" class="bg-night text-white pt-20 pb-10 px-4 sm:px-8 lg:px-14 border-t border-white/10">
+        <div class="max-w-[1440px] mx-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-16 border-b border-white/15">
+                <!-- Brand & Location -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cobalt"></span>
+                        <span class="font-extrabold text-xl tracking-tight text-white">PINAKSHI &amp; CO.</span>
+                    </div>
+                    <p class="text-base text-silver leading-relaxed">
+                        Creative web development, full-stack e-commerce, and interactive 3D digital production studio.
+                    </p>
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 font-mono text-xs text-white">
+                        <span>●</span>
+                        <span>DURGAPUR, WEST BENGAL, INDIA</span>
+                    </div>
+                </div>
+
+                <!-- Quick Navigation -->
+                <div class="lg:col-span-2 space-y-3">
+                    <h3 class="font-mono text-xs uppercase tracking-widest text-silver">NAVIGATION</h3>
+                    <ul class="space-y-2.5 text-base font-medium">
+                        <li><a href="#hero" class="text-white hover:text-cobalt transition-colors">Home</a></li>
+                        <li><a href="#work" class="text-white hover:text-cobalt transition-colors">Featured Work</a></li>
+                        <li><a href="#capabilities" class="text-white hover:text-cobalt transition-colors">Capabilities</a></li>
+                        <li><button type="button" onclick="openReelModal()" class="text-white hover:text-cobalt transition-colors">Showreel</button></li>
+                    </ul>
+                </div>
+
+                <!-- Direct Contact -->
+                <div class="lg:col-span-3 space-y-3">
+                    <h3 class="font-mono text-xs uppercase tracking-widest text-silver">DIRECT CONTACT</h3>
+                    <div class="space-y-2.5 text-base font-medium">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <a href="mailto:pinakih25@gmail.com" class="text-white hover:text-cobalt transition-colors">pinakih25@gmail.com</a>
+                            <button type="button" onclick="copyEmail()" class="px-2.5 py-1 rounded bg-white/10 hover:bg-cobalt text-white font-mono text-xs transition-colors">COPY</button>
+                        </div>
+                        <a href="https://wa.me/917364898485" target="_blank" rel="noopener noreferrer" class="block text-silver hover:text-white transition-colors">
+                            +91 73648 98485 (WhatsApp)
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Ping / Newsletter -->
+                <div class="lg:col-span-3 space-y-3">
+                    <h3 class="font-mono text-xs uppercase tracking-widest text-silver">QUICK STUDIO PING</h3>
+                    <p class="text-sm text-silver">Drop your email for our latest case studies &amp; availability.</p>
+                    <form id="ping-form" class="flex gap-2">
+                        <label for="ping-email" class="sr-only">Your email address</label>
+                        <input id="ping-email" type="email" required placeholder="you@brand.com"
+                            class="w-full px-4 py-2.5 rounded-full bg-white/10 border border-white/20 text-white placeholder:text-silver/70 text-sm focus:outline-none focus:border-cobalt">
+                        <button type="submit" class="px-5 py-2.5 rounded-full bg-cobalt text-white font-mono text-xs font-medium uppercase hover:bg-white hover:text-obsidian transition-colors shrink-0">
+                            SEND
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bottom Row -->
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-silver">
+                <span>© 2026 Pinakshi &amp; Co. All rights reserved.</span>
+                <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+                    class="px-4 py-2 rounded-full bg-white/10 text-white hover:bg-cobalt transition-colors uppercase tracking-wider"
+                    data-cursor="hover">
+                    BACK TO TOP ↑
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== CASE STUDY SLIDE-OVER DRAWER ==================== -->
+    <div id="case-drawer" class="fixed inset-0 z-50 hidden justify-end bg-night/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="cd-title">
+        <div class="w-full max-w-2xl h-full bg-alabaster text-obsidian overflow-y-auto p-6 sm:p-10 shadow-2xl flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between pb-5 border-b border-obsidian/15">
+                    <span id="cd-tags" class="font-mono text-xs font-medium uppercase tracking-widest text-cobalt"></span>
+                    <button type="button" onclick="closeCaseDrawer()" class="w-10 h-10 rounded-full bg-white border border-obsidian/15 hover:bg-obsidian hover:text-white flex items-center justify-center font-mono text-base transition-colors" aria-label="Close case study">✕</button>
+                </div>
+
+                <h3 id="cd-title" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-obsidian mt-6"></h3>
+                <p id="cd-summary" class="text-base text-slateDark mt-2 leading-relaxed"></p>
+
+                <div id="cd-visual" class="w-full aspect-[16/9] rounded-2xl overflow-hidden my-6 border border-obsidian/10 shadow-md"></div>
+
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="font-mono text-xs font-medium uppercase tracking-widest text-cobalt mb-2">CLIENT GOAL</h4>
+                        <p id="cd-goal" class="text-base text-slateDark leading-relaxed"></p>
+                    </div>
+                    <div>
+                        <h4 class="font-mono text-xs font-medium uppercase tracking-widest text-cobalt mb-2">CREATIVE &amp; TECHNICAL EXECUTION</h4>
+                        <p id="cd-exec" class="text-base text-slateDark leading-relaxed"></p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white border border-obsidian/10">
+                        <h4 class="font-mono text-xs font-medium uppercase tracking-widest text-obsidian mb-3">KEY OUTCOMES &amp; METRICS</h4>
+                        <ul id="cd-metrics" class="space-y-2 text-base font-medium text-obsidian"></ul>
+                    </div>
+                    <div>
+                        <h4 class="font-mono text-xs font-medium uppercase tracking-widest text-cobalt mb-2.5">TECH STACK</h4>
+                        <div id="cd-stack" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-8 mt-8 border-t border-obsidian/15 flex flex-wrap items-center justify-between gap-4">
+                <button type="button" id="cd-cta" class="w-full sm:w-auto px-7 py-4 rounded-full bg-cobalt text-white font-mono text-xs font-medium uppercase tracking-widest hover:bg-obsidian transition-colors">
+                    START A SIMILAR PROJECT →
+                </button>
+                <button type="button" onclick="closeCaseDrawer()" class="font-mono text-xs uppercase tracking-widest text-slateDark hover:text-obsidian">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== INTERACTIVE SHOWREEL MODAL ==================== -->
+    <div id="reel-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-night/90 backdrop-blur-md p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="Interactive Studio Showreel">
+        <div class="w-full max-w-4xl bg-night border border-white/15 rounded-3xl overflow-hidden shadow-2xl text-white">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/15">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-cobalt"></span>
+                    <span class="font-mono text-xs uppercase tracking-widest text-white">PINAKSHI &amp; CO. — SHOWREEL 01:24</span>
+                </div>
+                <button type="button" onclick="closeReelModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-cobalt text-white flex items-center justify-center font-mono text-sm transition-colors" aria-label="Close showreel">✕</button>
+            </div>
+
+            <!-- Interactive Canvas Stage -->
+            <div class="relative w-full aspect-video bg-black">
+                <canvas id="reel-modal-canvas" class="w-full h-full block"></canvas>
+                <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between pointer-events-none">
+                    <span id="reel-chap-label" class="px-3.5 py-1.5 rounded-full bg-night/85 border border-white/20 font-mono text-xs uppercase tracking-wider text-white">01 / 3D WEBGL MOTION</span>
+                    <span id="reel-time" class="px-3 py-1 rounded-full bg-night/85 font-mono text-xs text-silver">00:00 / 01:24</span>
+                </div>
+            </div>
+
+            <!-- Controls: Play/Pause, Scrubber & Chapters -->
+            <div class="p-5 bg-[#0C0E16] space-y-4">
+                <div class="flex items-center gap-4">
+                    <button id="reel-play-btn" type="button" onclick="toggleReelPlay()" class="px-4 py-2 rounded-full bg-cobalt text-white font-mono text-xs font-medium uppercase tracking-wider hover:bg-white hover:text-obsidian transition-colors">
+                        PAUSE
+                    </button>
+                    <input id="reel-scrubber" type="range" min="0" max="84" value="0" aria-label="Showreel timeline scrubber"
+                        class="w-full accent-cobalt cursor-pointer">
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="jumpReel(0)" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-cobalt text-white font-mono text-xs uppercase transition-colors">00:00 • 3D Craft</button>
+                        <button type="button" onclick="jumpReel(28)" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-cobalt text-white font-mono text-xs uppercase transition-colors">00:28 • E-Commerce</button>
+                        <button type="button" onclick="jumpReel(56)" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-cobalt text-white font-mono text-xs uppercase transition-colors">00:56 • AI &amp; UI</button>
+                    </div>
+                    <button type="button" onclick="closeReelModal(); openTalkModal();" class="font-mono text-xs uppercase tracking-wider text-white hover:text-cobalt transition-colors">START YOUR PROJECT →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 9B. "LET'S TALK" SLIDE-OVER INQUIRY MODAL ==================== -->
+    <div id="talk-modal" class="fixed inset-0 z-50 hidden justify-end bg-night/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="talk-heading">
+        <div class="w-full max-w-xl h-full bg-white text-obsidian overflow-y-auto p-6 sm:p-10 shadow-2xl">
+            <div class="flex items-center justify-between pb-5 border-b border-obsidian/15">
+                <div>
+                    <span class="font-mono text-xs font-medium uppercase tracking-widest text-cobalt">NEW PROJECT BRIEF</span>
+                    <h3 id="talk-heading" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-obsidian mt-0.5">Let's Talk</h3>
+                </div>
+                <button type="button" onclick="closeTalkModal()" class="w-10 h-10 rounded-full bg-alabaster border border-obsidian/15 hover:bg-obsidian hover:text-white flex items-center justify-center font-mono text-base transition-colors" aria-label="Close inquiry modal">✕</button>
+            </div>
+
+            <form id="talk-form" class="mt-6 space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="t-name" class="block font-mono text-xs font-medium uppercase tracking-wider text-obsidian mb-1.5">YOUR NAME *</label>
+                        <input id="t-name" type="text" required placeholder="Aarav Sen"
+                            class="w-full px-4 py-3 rounded-xl bg-alabaster border border-obsidian/20 text-obsidian text-base focus:outline-none focus:border-cobalt">
+                    </div>
+                    <div>
+                        <label for="t-brand" class="block font-mono text-xs font-medium uppercase tracking-wider text-obsidian mb-1.5">BUSINESS / BRAND</label>
+                        <input id="t-brand" type="text" placeholder="Studio / Company"
+                            class="w-full px-4 py-3 rounded-xl bg-alabaster border border-obsidian/20 text-obsidian text-base focus:outline-none focus:border-cobalt">
+                    </div>
+                </div>
+
+                <!-- Project Type Chips -->
+                <div>
+                    <span class="block font-mono text-xs font-medium uppercase tracking-wider text-obsidian mb-2">PROJECT TYPE</span>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" data-ptype="3D Studio Website" class="ptype-chip px-3.5 py-2 rounded-full border border-cobalt bg-cobalt text-white text-xs font-medium">3D Studio Website</button>
+                        <button type="button" data-ptype="E-Commerce Store" class="ptype-chip px-3.5 py-2 rounded-full border border-obsidian/20 bg-alabaster text-obsidian text-xs font-medium">E-Commerce Store</button>
+                        <button type="button" data-ptype="Brand Website" class="ptype-chip px-3.5 py-2 rounded-full border border-obsidian/20 bg-alabaster text-obsidian text-xs font-medium">Brand Website</button>
+                        <button type="button" data-ptype="AI / Web App" class="ptype-chip px-3.5 py-2 rounded-full border border-obsidian/20 bg-alabaster text-obsidian text-xs font-medium">AI / Web App</button>
+                    </div>
+                </div>
+
+                <!-- Budget Range Chips -->
+                <div>
+                    <span class="block font-mono text-xs font-medium uppercase tracking-wider text-obsidian mb-2">BUDGET RANGE</span>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" data-budget="₹5k – ₹15k" class="budget-chip py-2.5 rounded-xl border border-cobalt bg-cobalt text-white text-xs font-medium">₹5k – ₹15k</button>
+                        <button type="button" data-budget="₹15k – ₹25k" class="budget-chip py-2.5 rounded-xl border border-obsidian/20 bg-alabaster text-obsidian text-xs font-medium">₹15k – ₹25k</button>
+                        <button type="button" data-budget="₹25k & above" class="budget-chip py-2.5 rounded-xl border border-obsidian/20 bg-alabaster text-obsidian text-xs font-medium">₹25k & above</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="t-brief" class="block font-mono text-xs font-medium uppercase tracking-wider text-obsidian mb-1.5">PROJECT BRIEF *</label>
+                    <textarea id="t-brief" rows="4" required placeholder="Tell us about your goals, timeline, and inspiration..."
+                        class="w-full px-4 py-3 rounded-xl bg-alabaster border border-obsidian/20 text-obsidian text-base focus:outline-none focus:border-cobalt resize-none"></textarea>
+                </div>
+
+                <div class="space-y-3 pt-2">
+                    <button type="submit" class="w-full py-4 rounded-full bg-cobalt text-white font-mono text-xs font-semibold uppercase tracking-widest hover:bg-obsidian transition-colors shadow-md">
+                        SUBMIT BRIEF →
+                    </button>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" onclick="directLaunch('whatsapp')" class="py-3 rounded-full bg-[#128C7E] text-white font-mono text-xs font-medium uppercase tracking-wider hover:opacity-90 transition-opacity">
+                            SEND VIA WHATSAPP
+                        </button>
+                        <button type="button" onclick="directLaunch('email')" class="py-3 rounded-full bg-obsidian text-white font-mono text-xs font-medium uppercase tracking-wider hover:bg-cobalt transition-colors">
+                            SEND VIA EMAIL
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Confirmation View -->
+            <div id="talk-success" class="hidden py-10 text-center space-y-5">
+                <div class="w-16 h-16 mx-auto rounded-full bg-cobalt text-white flex items-center justify-center text-3xl font-bold">✓</div>
+                <h4 class="text-2xl font-extrabold text-obsidian">Brief Ready!</h4>
+                <p class="text-base text-slateDark">Thank you for reaching out to Pinakshi &amp; Co. Send your pre-filled brief directly via WhatsApp or Email for the fastest response.</p>
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <a id="ok-wa" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-3.5 rounded-full bg-[#128C7E] text-white font-mono text-xs font-semibold uppercase tracking-wider">OPEN WHATSAPP</a>
+                    <a id="ok-mail" href="#" class="flex-1 py-3.5 rounded-full bg-obsidian text-white font-mono text-xs font-semibold uppercase tracking-wider">OPEN EMAIL</a>
+                </div>
+                <button type="button" onclick="resetTalkForm()" class="font-mono text-xs uppercase tracking-widest text-slateDark hover:text-obsidian">SUBMIT ANOTHER BRIEF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 z-[100] px-5 py-3 rounded-full bg-obsidian text-white font-mono text-xs uppercase tracking-wider shadow-2xl border border-white/15">
+        Done!
+    </div>
+
+    <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+    <script>
+        /* =========================================================================
+           1. CURATED 6 PROJECTS DATA & PROCEDURAL SVG ARTWORK
+           ========================================================================= */
+        const PROJECTS = [
+            {
+                id: 'zerbaan',
+                title: 'Zerbaan Commerce',
+                category: 'ecommerce',
+                tags: 'E-COMMERCE • FULL-STACK • PAYMENTS',
+                summary: 'High-speed full-stack retail storefront with Razorpay UPI checkout and real-time MongoDB inventory.',
+                goal: 'Build a zero-commission, ultra-fast custom e-commerce platform capable of handling high-traffic mobile shoppers seamlessly.',
+                execution: 'Engineered a bespoke Node.js & MongoDB Atlas storefront featuring instant search, Flipkart-grade product galleries, Razorpay/UPI checkout, and a no-code admin dashboard.',
+                metrics: ['1.1s average mobile load time on 4G', '38% faster checkout completion via UPI', '100% autonomous inventory & order control'],
+                stack: ['Node.js', 'MongoDB Atlas', 'Razorpay API', 'Tailwind CSS', 'JWT'],
+                art: 'ecommerce'
+            },
+            {
+                id: 'jewellery-garden',
+                title: 'Jewellery Garden',
+                category: 'web',
+                tags: 'BRAND WEBSITE • LUXURY SHOWROOM • PORTAL',
+                summary: 'Editorial luxury digital showcase paired with a streamlined showroom recruitment & career portal.',
+                goal: 'Translate the prestige of a flagship jewellery showroom into a crisp digital brand destination while simplifying retail hiring.',
+                execution: 'Crafted a high-contrast editorial brand site with rich visual storytelling and an integrated applicant intake portal optimized for mobile candidates.',
+                metrics: ['99 Lighthouse Performance & SEO score', '3x increase in qualified showroom applicants', 'Effortless mobile readability across devices'],
+                stack: ['HTML5 / CSS3', 'Tailwind CSS', 'JavaScript ES6', 'SEO Architecture'],
+                art: 'luxury'
+            },
+            {
+                id: 'pinak-ai',
+                title: 'Pinak AI Studio',
+                category: '3d',
+                tags: 'AI INTERFACE • WEB APP • REAL-TIME',
+                summary: 'Low-latency conversational AI workspace engineered for real-time token streaming and code formatting.',
+                goal: 'Deliver a distraction-free, ultra-readable web interface for both cloud and local LLM workflows.',
+                execution: 'Built a real-time Server-Sent Events (SSE) Node.js chat engine with instant markdown/code rendering, session history, and WCAG AAA contrast.',
+                metrics: ['Sub-50ms token render latency', 'Zero-clutter keyboard & touch ergonomics', 'Supports local & cloud LLM endpoints'],
+                stack: ['Node.js', 'Streaming SSE', 'LLM APIs', 'Tailwind CSS'],
+                art: 'ai'
+            },
+            {
+                id: 'velocity-3d',
+                title: 'Velocity 3D Web',
+                category: '3d',
+                tags: 'WEBGL • INTERACTIVE • PWA',
+                summary: '60fps 3D WebGL interactive highway experience installable directly as a lightweight mobile PWA.',
+                goal: 'Prove that console-smooth 3D graphics and synthesized audio can run instantaneously inside standard mobile browsers.',
+                execution: 'Developed an instanced Three.js WebGL engine with touch-swipe controls, procedural Web Audio synthesis, and offline Service Worker caching.',
+                metrics: ['Locked 60fps on mid-range Android phones', 'Under 2MB total installable PWA footprint', 'Instant zero-app-store launch'],
+                stack: ['Three.js', 'WebGL', 'PWA', 'Web Audio API'],
+                art: 'racing'
+            },
+            {
+                id: 'artisan-collective',
+                title: 'Artisan Collective',
+                category: 'ecommerce',
+                tags: 'RETAIL PLATFORM • DESIGN SYSTEM',
+                summary: 'Multi-vendor handcrafted goods marketplace powered by a modular Swiss-grid design system.',
+                goal: 'Give independent Indian artisans a modern, high-trust digital storefront with crystal-clear product storytelling.',
+                execution: 'Designed a cohesive component library and multi-seller catalog architecture with automated shipping calculations and crisp typography.',
+                metrics: ['42% lift in mobile add-to-cart rate', 'Unified 40+ reusable UI components', 'Seamless multi-vendor onboarding'],
+                stack: ['React / Vite', 'Tailwind CSS', 'Node.js', 'Design System'],
+                art: 'artisan'
+            },
+            {
+                id: 'apex-r2r',
+                title: 'Apex R2R Dashboard',
+                category: 'web',
+                tags: 'FINTECH • ANALYTICS • ENTERPRISE UI',
+                summary: 'Real-time Record-to-Report financial analytics dashboard engineered for high-density data clarity.',
+                goal: 'Transform complex enterprise reconciliation spreadsheets into an intuitive, scannable executive workspace.',
+                execution: 'Architected a high-contrast FinTech UI with live reconciliation status cards, interactive variance charts, and instant CSV/PDF reporting.',
+                metrics: ['60% reduction in month-end close review time', 'WCAG AAA legibility for financial tables', 'Real-time anomaly flagging'],
+                stack: ['TypeScript', 'D3 / Canvas', 'Tailwind CSS', 'REST APIs'],
+                art: 'fintech'
+            }
+        ];
+
+        function buildProjectSVG(type) {
+            const svgs = {
+                ecommerce: `<svg viewBox="0 0 800 520" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="520" fill="#0B1026"/><circle cx="640" cy="110" r="220" fill="#1A2FFB" fill-opacity="0.35"/><rect x="120" y="85" width="560" height="350" rx="24" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/><rect x="155" y="120" width="210" height="280" rx="18" fill="#1A2FFB"/><circle cx="260" cy="230" r="52" fill="rgba(255,255,255,0.2)"/><rect x="395" y="135" width="240" height="26" rx="13" fill="#FFFFFF"/><rect x="395" y="180" width="160" height="14" rx="7" fill="#D0D5E6" fill-opacity="0.5"/><rect x="395" y="225" width="240" height="82" rx="14" fill="rgba(255,255,255,0.09)"/><rect x="395" y="335" width="170" height="48" rx="24" fill="#FFFFFF"/></svg>`,
+                luxury: `<svg viewBox="0 0 800 520" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="520" fill="#12100E"/><circle cx="400" cy="260" r="185" fill="none" stroke="#D4AF37" stroke-opacity="0.35" stroke-width="1.5"/><polygon points="400,95 510,260 400,425 290,260" fill="#D4AF37" fill-opacity="0.16" stroke="#D4AF37" stroke-width="2"/><polygon points="400,155 462,260 400,365 338,260" fill="#D4AF37" fill-opacity="0.45"/><circle cx="400" cy="260" r="16" fill="#FFFFFF"/></svg>`,
+                ai: `<svg viewBox="0 0 800 520" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="520" fill="#0F0B1E"/><g stroke="rgba(255,255,255,0.22)" stroke-width="1.5"><line x1="210" y1="180" x2="400" y2="260"/><line x1="590" y1="170" x2="400" y2="260"/><line x1="240" y1="360" x2="400" y2="260"/><line x1="560" y1="350" x2="400" y2="260"/></g><circle cx="400" cy="260" r="64" fill="#1A2FFB" stroke="#FFFFFF" stroke-width="2.5"/><circle cx="210" cy="180" r="18" fill="#FFFFFF"/><circle cx="590" cy="170" r="20" fill="#7C3AED"/><circle cx="240" cy="360" r="18" fill="#7C3AED"/><circle cx="560" cy="350" r="16" fill="#FFFFFF"/></svg>`,
+                racing: `<svg viewBox="0 0 800 520" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="520" fill="#070B1A"/><polygon points="400,165 760,520 40,520" fill="#1A2FFB" fill-opacity="0.22" stroke="#1A2FFB" stroke-width="2"/><line x1="400" y1="165" x2="400" y2="520" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="18 18"/><circle cx="400" cy="165" r="62" fill="#1A2FFB" fill-opacity="0.7"/><path d="M270 415 L335 350 L465 350 L530 415 Z" fill="#FFFFFF"/></svg>`,
+                artisan: `<svg viewBox="0 0 800 520" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="520" fill="#16141A"/><rect x="110" y="85" width="260" height="350" rx="20" fill="#F0F1FA"/><rect x="400" y="85" width="290" height="162" rx="20" fill="#1A2FFB"/><rect x="400" y="273" width="290" height="162" rx="20" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.25)"/><circle cx="240" cy="260" r="68" fill="#1A2FFB"/></svg>`,
+                fintech: `<svg viewBox="0 0 800 520" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="520" fill="#080D1A"/><rect x="105" y="85" width="590" height="350" rx="22" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.16)"/><polyline points="155,345 270,295 365,315 480,210 645,155" fill="none" stroke="#1A2FFB" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="480" cy="210" r="10" fill="#FFFFFF"/><circle cx="645" cy="155" r="12" fill="#FFFFFF"/><rect x="155" y="130" width="160" height="20" rx="10" fill="#FFFFFF"/></svg>`
+            };
+            return svgs[type] || svgs.ecommerce;
+        }
+
+        function renderWork(filter = 'all') {
+            const grid = document.getElementById('work-grid');
+            const list = filter === 'all' ? PROJECTS : PROJECTS.filter(p => p.category === filter);
+            grid.innerHTML = list.map((p, idx) => `
+                <article class="work-card group cursor-pointer ${idx % 2 === 1 ? 'md:mt-16' : ''}"
+                    onclick="openCaseDrawer('${p.id}')" data-cursor="view">
+                    <div class="rounded-[24px] overflow-hidden bg-night aspect-[16/10.5] border border-obsidian/10 shadow-lg">
+                        <div class="work-art w-full h-full">${buildProjectSVG(p.art)}</div>
+                    </div>
+                    <div class="mt-4 bg-white rounded-2xl p-5 sm:p-6 border border-obsidian/10 shadow-sm flex items-start justify-between gap-4">
+                        <div>
+                            <p class="font-mono text-xs font-medium uppercase tracking-wider text-cobalt">${p.tags}</p>
+                            <h3 class="text-2xl font-extrabold tracking-tight text-obsidian mt-1 group-hover:text-cobalt transition-colors">${p.title}</h3>
+                            <p class="text-base text-slateDark mt-1.5 leading-snug">${p.summary}</p>
+                        </div>
+                        <span class="shrink-0 w-10 h-10 rounded-full bg-alabaster border border-obsidian/15 flex items-center justify-center font-mono text-sm text-obsidian group-hover:bg-cobalt group-hover:text-white group-hover:border-cobalt transition-colors">↗</span>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        /* =========================================================================
+           2. WEB AUDIO API SYNTHESIZER (DEFAULT OFF, SOFT AMBIENT + CLICKS)
+           ========================================================================= */
+        const AudioStudio = {
+            ctx: null, isOn: false, master: null,
+            toggle() {
+                try {
+                    if (!this.ctx) {
+                        const AC = window.AudioContext || window.webkitAudioContext;
+                        this.ctx = new AC();
+                        this.master = this.ctx.createGain();
+                        this.master.gain.value = 0.0001;
+                        this.master.connect(this.ctx.destination);
+                        const filter = this.ctx.createBiquadFilter();
+                        filter.type = 'lowpass';
+                        filter.frequency.value = 380;
+                        filter.connect(this.master);
+                        [130.81, 196.0, 246.94].forEach((f, i) => {
+                            const osc = this.ctx.createOscillator();
+                            osc.type = i === 0 ? 'sine' : 'triangle';
+                            osc.frequency.value = f;
+                            const g = this.ctx.createGain();
+                            g.gain.value = 0.022;
+                            osc.connect(g);
+                            g.connect(filter);
+                            osc.start();
+                        });
+                    }
+                    if (this.ctx.state === 'suspended') this.ctx.resume();
+                    this.isOn = !this.isOn;
+                    const now = this.ctx.currentTime;
+                    this.master.gain.cancelScheduledValues(now);
+                    this.master.gain.linearRampToValueAtTime(this.isOn ? 0.42 : 0.0001, now + 0.35);
+                    document.getElementById('sound-btn').classList.toggle('sound-on', this.isOn);
+                    document.getElementById('sound-label').textContent = this.isOn ? 'SOUND ON' : 'SOUND OFF';
+                    if (this.isOn) this.click(540);
+                } catch (e) {}
+            },
+            click(freq = 600) {
+                if (!this.isOn || !this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const g = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    g.gain.setValueAtTime(0.025, this.ctx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.045);
+                    osc.connect(g);
+                    g.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.045);
+                } catch (e) {}
+            }
+        };
+
+        /* =========================================================================
+           3. HERO THREE.JS 3D SCULPTURAL CLUSTER (WITH GRACEFUL FALLBACK)
+           ========================================================================= */
+        const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+
+        function initHero3D() {
+            const canvas = document.getElementById('hero-webgl');
+            if (typeof THREE === 'undefined' || !canvas) return;
+            let renderer;
+            try {
+                renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+            } catch (e) { return; }
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / Math.max(1, canvas.clientHeight), 0.1, 100);
+            camera.position.set(0, 0, 10.5);
+
+            function resize() {
+                const w = canvas.parentElement.clientWidth;
+                const h = canvas.parentElement.clientHeight;
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                renderer.setSize(w, h, false);
+                camera.aspect = w / Math.max(1, h);
+                camera.updateProjectionMatrix();
+                cluster.position.x = w < 900 ? 0.6 : 3.2;
+                cluster.position.y = w < 900 ? -1.4 : 0.2;
+            }
+
+            // Soft 3-point Studio Lighting
+            scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+            const key = new THREE.DirectionalLight(0xffffff, 1.1);
+            key.position.set(6, 8, 7);
+            scene.add(key);
+            const rim = new THREE.PointLight(0x1A2FFB, 2.2, 22);
+            rim.position.set(-5, -3, 4);
+            scene.add(rim);
+
+            const cluster = new THREE.Group();
+            scene.add(cluster);
+
+            const matCobalt = new THREE.MeshPhysicalMaterial({ color: 0x1A2FFB, roughness: 0.18, metalness: 0.2, clearcoat: 1 });
+            const matWhite = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.25, metalness: 0.08 });
+            const matObsidian = new THREE.MeshStandardMaterial({ color: 0x14161F, roughness: 0.3, metalness: 0.45 });
+
+            const items = [];
+            const add = (mesh, pos, spd) => {
+                mesh.position.set(...pos);
+                mesh.userData = { base: new THREE.Vector3(...pos), spd };
+                cluster.add(mesh);
+                items.push(mesh);
+            };
+
+            // Glossy Torus
+            add(new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.42, 24, 72), matCobalt), [0, 0, 0], 0.7);
+            // Smooth Rounded Capsule (Cylinder + Spheres)
+            const capGrp = new THREE.Group();
+            capGrp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.3, 24), matWhite));
+            const capTop = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 24), matWhite); capTop.position.y = 0.65; capGrp.add(capTop);
+            const capBot = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 24), matWhite); capBot.position.y = -0.65; capGrp.add(capBot);
+            capGrp.rotation.z = 0.65;
+            add(capGrp, [-1.9, 1.4, 0.6], 0.9);
+            // Glossy Obsidian Spheres
+            add(new THREE.Mesh(new THREE.SphereGeometry(0.62, 32, 32), matObsidian), [1.85, 1.35, -0.5], 0.8);
+            add(new THREE.Mesh(new THREE.SphereGeometry(0.4, 32, 32), matCobalt), [-1.4, -1.5, 0.9], 1.15);
+            // Beveled Cross
+            const crossGrp = new THREE.Group();
+            crossGrp.add(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.34, 0.34), matWhite));
+            crossGrp.add(new THREE.Mesh(new THREE.BoxGeometry(0.34, 1.4, 0.34), matWhite));
+            add(crossGrp, [1.65, -1.45, 0.5], 0.85);
+
+            resize();
+            window.addEventListener('resize', resize);
+
+            const clock = new THREE.Clock();
+            function loop() {
+                requestAnimationFrame(loop);
+                const t = clock.getElapsedTime();
+                pointer.x += (pointer.tx - pointer.x) * 0.06;
+                pointer.y += (pointer.ty - pointer.y) * 0.06;
+                const scrollY = window.scrollY * 0.0018;
+
+                cluster.rotation.y = t * 0.16 + pointer.x * 0.5 + scrollY;
+                cluster.rotation.x = pointer.y * 0.3 + scrollY * 0.4;
+
+                items.forEach((m, i) => {
+                    m.position.y = m.userData.base.y + Math.sin(t * m.userData.spd + i) * 0.2;
+                    m.rotation.x += 0.004 * m.userData.spd;
+                    m.rotation.y += 0.005 * m.userData.spd;
+                });
+                renderer.render(scene, camera);
+            }
+            loop();
+        }
+
+        /* =========================================================================
+           4. DARK SECTION CALM PARTICLE DRIFT + SHOWREEL PREVIEW CANVAS
+           ========================================================================= */
+        function initDarkParticles() {
+            const canvas = document.getElementById('dark-particles');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let dots = [];
+            function setup() {
+                canvas.width = canvas.clientWidth || window.innerWidth;
+                canvas.height = canvas.clientHeight || 600;
+                dots = Array.from({ length: 55 }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 2 + 0.8,
+                    vx: (Math.random() - 0.5) * 0.3,
+                    vy: (Math.random() - 0.5) * 0.3,
+                    cobalt: Math.random() > 0.55
+                }));
+            }
+            setup();
+            window.addEventListener('resize', setup);
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                dots.forEach(d => {
+                    d.x = (d.x + d.vx + canvas.width) % canvas.width;
+                    d.y = (d.y + d.vy + canvas.height) % canvas.height;
+                    ctx.beginPath();
+                    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                    ctx.fillStyle = d.cobalt ? '#1A2FFB' : '#FFFFFF';
+                    ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        function initReelPreview() {
+            const canvas = document.getElementById('reel-preview-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let t = 0;
+            function draw() {
+                const w = canvas.width = canvas.clientWidth || 960;
+                const h = canvas.height = canvas.clientHeight || 500;
+                t += 0.018;
+                ctx.fillStyle = '#07080D';
+                ctx.fillRect(0, 0, w, h);
+                ctx.save();
+                ctx.translate(w / 2, h / 2);
+                for (let i = 0; i < 12; i++) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = i % 2 === 0 ? '#1A2FFB' : '#FFFFFF';
+                    ctx.globalAlpha = 0.14 + i * 0.04;
+                    ctx.lineWidth = 2;
+                    const r = 45 + i * 26 + Math.sin(t + i * 0.5) * 14;
+                    ctx.ellipse(0, 0, r * 1.45, r * 0.65, t * 0.2 + i * 0.1, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.restore();
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        /* =========================================================================
+           5. INTERACTIVE SHOWREEL MODAL (PLAY/PAUSE + SCRUBBER + CHAPTERS)
+           ========================================================================= */
+        let reelPlaying = true, reelTime = 0, reelRaf = null;
+
+        function openReelModal() {
+            const m = document.getElementById('reel-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            reelPlaying = true;
+            document.getElementById('reel-play-btn').textContent = 'PAUSE';
+            runReelModal();
+            AudioStudio.click(680);
+        }
+
+        function closeReelModal() {
+            const m = document.getElementById('reel-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+            if (reelRaf) cancelAnimationFrame(reelRaf);
+        }
+
+        function toggleReelPlay() {
+            reelPlaying = !reelPlaying;
+            document.getElementById('reel-play-btn').textContent = reelPlaying ? 'PAUSE' : 'PLAY';
+            AudioStudio.click(540);
+        }
+
+        function jumpReel(sec) {
+            reelTime = sec;
+            document.getElementById('reel-scrubber').value = sec;
+            AudioStudio.click(620);
+        }
+
+        function runReelModal() {
+            const canvas = document.getElementById('reel-modal-canvas');
+            const ctx = canvas.getContext('2d');
+            const scrubber = document.getElementById('reel-scrubber');
+            const timeEl = document.getElementById('reel-time');
+            const chapEl = document.getElementById('reel-chap-label');
+
+            function frame() {
+                if (reelPlaying) {
+                    reelTime = (reelTime + 0.016) % 84;
+                    scrubber.value = Math.floor(reelTime);
+                } else {
+                    reelTime = Number(scrubber.value);
+                }
+                const mm = String(Math.floor(reelTime / 60)).padStart(2, '0');
+                const ss = String(Math.floor(reelTime % 60)).padStart(2, '0');
+                timeEl.textContent = `${mm}:${ss} / 01:24`;
+
+                const chap = reelTime < 28 ? '01 / 3D WEBGL MOTION' : reelTime < 56 ? '02 / FULL-STACK E-COMMERCE' : '03 / AI & PRODUCT SYSTEMS';
+                chapEl.textContent = chap;
+
+                const w = canvas.width = canvas.clientWidth || 800;
+                const h = canvas.height = canvas.clientHeight || 450;
+                ctx.fillStyle = '#07080D';
+                ctx.fillRect(0, 0, w, h);
+
+                ctx.save();
+                ctx.translate(w / 2, h / 2);
+                for (let i = 0; i < 14; i++) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = i % 2 === 0 ? '#1A2FFB' : '#D0D5E6';
+                    ctx.globalAlpha = 0.16 + i * 0.04;
+                    ctx.lineWidth = 2;
+                    const r = 35 + i * 20 + Math.sin(reelTime * 2 + i * 0.5) * 12;
+                    ctx.ellipse(0, 0, r * 1.4, r * 0.7, reelTime * 0.35 + i * 0.12, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('PINAKSHI & CO.', w / 2, h / 2 - 4);
+                ctx.fillStyle = '#D0D5E6';
+                ctx.font = '500 13px "JetBrains Mono", monospace';
+                ctx.fillText(chap, w / 2, h / 2 + 24);
+
+                reelRaf = requestAnimationFrame(frame);
+            }
+            if (reelRaf) cancelAnimationFrame(reelRaf);
+            frame();
+        }
+
+        /* =========================================================================
+           6. UI INTERACTIONS: MENU, DRAWER, TALK MODAL, HEADER THEME, TOAST
+           ========================================================================= */
+        let menuOpen = false;
+        document.getElementById('menu-toggle').addEventListener('click', () => {
+            menuOpen = !menuOpen;
+            document.getElementById('menu-overlay').classList.toggle('is-open', menuOpen);
+            document.getElementById('menu-label').textContent = menuOpen ? 'CLOSE' : 'MENU';
+            document.getElementById('menu-symbol').textContent = menuOpen ? '×' : '+';
+            AudioStudio.click(menuOpen ? 640 : 460);
+        });
+        function closeMenu() {
+            menuOpen = false;
+            document.getElementById('menu-overlay').classList.remove('is-open');
+            document.getElementById('menu-label').textContent = 'MENU';
+            document.getElementById('menu-symbol').textContent = '+';
+        }
+
+        function toggleCap(el) {
+            const open = el.classList.contains('is-open');
+            document.querySelectorAll('.cap-row').forEach(r => r.classList.remove('is-open'));
+            if (!open) el.classList.add('is-open');
+            AudioStudio.click(520);
+        }
+
+        function openCaseDrawer(id) {
+            const p = PROJECTS.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('cd-tags').textContent = p.tags;
+            document.getElementById('cd-title').textContent = p.title;
+            document.getElementById('cd-summary').textContent = p.summary;
+            document.getElementById('cd-visual').innerHTML = buildProjectSVG(p.art);
+            document.getElementById('cd-goal').textContent = p.goal;
+            document.getElementById('cd-exec').textContent = p.execution;
+            document.getElementById('cd-metrics').innerHTML = p.metrics.map(m => `<li class="flex items-start gap-2.5"><span class="text-cobalt font-bold">✦</span><span>${m}</span></li>`).join('');
+            document.getElementById('cd-stack').innerHTML = p.stack.map(s => `<span class="px-3 py-1.5 rounded-full bg-white border border-obsidian/15 font-mono text-xs text-obsidian">${s}</span>`).join('');
+            document.getElementById('cd-cta').onclick = () => { closeCaseDrawer(); openTalkModal(p.title); };
+            const d = document.getElementById('case-drawer');
+            d.classList.remove('hidden'); d.classList.add('flex');
+            AudioStudio.click(620);
+        }
+        function closeCaseDrawer() {
+            const d = document.getElementById('case-drawer');
+            d.classList.add('hidden'); d.classList.remove('flex');
+        }
+
+        // Let's Talk Modal
+        let chosenType = '3D Studio Website';
+        let chosenBudget = '₹5k – ₹15k';
+
+        function openTalkModal(prefill = '') {
+            const m = document.getElementById('talk-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            if (prefill) document.getElementById('t-brief').value = `Hi Pinakshi & Co., I'd like to build a project inspired by ${prefill}.`;
+            AudioStudio.click(600);
+        }
+        function closeTalkModal() {
+            const m = document.getElementById('talk-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        function getBriefText() {
+            const name = document.getElementById('t-name').value.trim() || 'Client';
+            const brand = document.getElementById('t-brand').value.trim() || 'N/A';
+            const brief = document.getElementById('t-brief').value.trim() || 'New project inquiry';
+            return `Hello Pinakshi & Co.!%0AName: ${encodeURIComponent(name)}%0ABrand: ${encodeURIComponent(brand)}%0AProject: ${encodeURIComponent(chosenType)}%0ABudget: ${encodeURIComponent(chosenBudget)}%0ABrief: ${encodeURIComponent(brief)}`;
+        }
+
+        function directLaunch(via) {
+            const text = getBriefText();
+            if (via === 'whatsapp') window.open(`https://wa.me/917364898485?text=${text}`, '_blank', 'noopener');
+            else window.location.href = `mailto:pinakih25@gmail.com?subject=${encodeURIComponent('New Project Inquiry — Pinakshi & Co.')}&body=${text}`;
+        }
+
+        document.querySelectorAll('.ptype-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                chosenType = btn.dataset.ptype;
+                document.querySelectorAll('.ptype-chip').forEach(b => {
+                    const on = b.dataset.ptype === chosenType;
+                    b.className = on
+                        ? 'ptype-chip px-3.5 py-2 rounded-full border border-cobalt bg-cobalt text-white text-xs font-medium'
+                        : 'ptype-chip px-3.5 py-2 rounded-full border border-obsidian/20 bg-alabaster text-obsidian text-xs font-medium';
+                });
+            });
+        });
+
+        document.querySelectorAll('.budget-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                chosenBudget = btn.dataset.budget;
+                document.querySelectorAll('.budget-chip').forEach(b => {
+                    const on = b.dataset.budget === chosenBudget;
+                    b.className = on
+                        ? 'budget-chip py-2.5 rounded-xl border border-cobalt bg-cobalt text-white text-xs font-medium'
+                        : 'budget-chip py-2.5 rounded-xl border border-obsidian/20 bg-alabaster text-obsidian text-xs font-medium';
+                });
+            });
+        });
+
+        document.getElementById('talk-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = getBriefText();
+            document.getElementById('ok-wa').href = `https://wa.me/917364898485?text=${text}`;
+            document.getElementById('ok-mail').href = `mailto:pinakih25@gmail.com?subject=${encodeURIComponent('New Project Inquiry — Pinakshi & Co.')}&body=${text}`;
+            document.getElementById('talk-form').classList.add('hidden');
+            document.getElementById('talk-success').classList.remove('hidden');
+            showToast('Project brief prepared!');
+        });
+
+        function resetTalkForm() {
+            document.getElementById('talk-form').reset();
+            document.getElementById('talk-form').classList.remove('hidden');
+            document.getElementById('talk-success').classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('is-visible');
+            setTimeout(() => t.classList.remove('is-visible'), 2500);
+        }
+
+        function copyEmail() {
+            const ta = document.createElement('textarea');
+            ta.value = 'pinakih25@gmail.com';
+            ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            showToast('Copied pinakih25@gmail.com');
+        }
+
+        document.getElementById('ping-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            document.getElementById('ping-email').value = '';
+            showToast('Thanks! You are on the Pinakshi & Co. list.');
+        });
+
+        // Preloader
+        let preloaderTimer = null;
+        function dismissPreloader() {
+            if (preloaderTimer) clearInterval(preloaderTimer);
+            document.getElementById('preloader').classList.add('is-done');
+        }
+
+        /* =========================================================================
+           7. BOOTSTRAP ON WINDOW LOAD
+           ========================================================================= */
+        window.onload = function () {
+            renderWork('all');
+            initHero3D();
+            initDarkParticles();
+            initReelPreview();
+
+            document.getElementById('sound-btn').addEventListener('click', () => AudioStudio.toggle());
+
+            // Category Filter Clicks
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const f = btn.dataset.filter;
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        b.className = b === btn
+                            ? 'filter-btn px-4 py-2.5 rounded-full bg-cobalt text-white font-mono text-xs font-medium uppercase tracking-wider transition-colors'
+                            : 'filter-btn px-4 py-2.5 rounded-full bg-white border border-obsidian/15 text-obsidian font-mono text-xs font-medium uppercase tracking-wider hover:border-cobalt transition-colors';
+                    });
+                    renderWork(f);
+                    AudioStudio.click(560);
+                });
+            });
+
+            // Dynamic Header Light/Dark Theme Switcher via IntersectionObserver
+            const header = document.getElementById('site-header');
+            const themeObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const isDark = entry.target.getAttribute('data-theme') === 'dark';
+                        header.classList.toggle('header-dark', isDark);
+                    }
+                });
+            }, { rootMargin: '-8% 0px -85% 0px' });
+            document.querySelectorAll('[data-theme]').forEach(sec => themeObserver.observe(sec));
+
+            // Scroll Reveal Observer
+            const revObs = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) { e.target.classList.add('is-visible'); revObs.unobserve(e.target); }
+                });
+            }, { threshold: 0.12 });
+            document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+            // Custom Desktop Cursor (Fine Pointer Only)
+            if (window.matchMedia('(pointer: fine)').matches) {
+                document.body.classList.add('has-cursor');
+                const dot = document.getElementById('cursor-dot');
+                const ring = document.getElementById('cursor-ring');
+                const txt = document.getElementById('cursor-text');
+                let rx = window.innerWidth / 2, ry = window.innerHeight / 2, mx = rx, my = ry;
+
+                window.addEventListener('mousemove', (e) => {
+                    mx = e.clientX; my = e.clientY;
+                    dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+                    pointer.tx = (mx / window.innerWidth - 0.5) * 2;
+                    pointer.ty = (my / window.innerHeight - 0.5) * 2;
+                });
+
+                (function cursorLoop() {
+                    rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16;
+                    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+                    requestAnimationFrame(cursorLoop);
+                })();
+
+                document.addEventListener('mouseover', (e) => {
+                    const t = e.target.closest('[data-cursor]');
+                    if (!t) return;
+                    const mode = t.getAttribute('data-cursor');
+                    ring.classList.toggle('is-view', mode === 'view');
+                    ring.classList.toggle('is-hover', mode === 'hover');
+                    txt.textContent = mode === 'view' ? 'VIEW' : '';
+                });
+                document.addEventListener('mouseout', (e) => {
+                    if (e.target.closest('[data-cursor]')) {
+                        ring.classList.remove('is-view', 'is-hover');
+                        txt.textContent = '';
+                    }
+                });
+            }
+
+            // Touch Parallax for Hero 3D on Mobile
+            window.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches[0]) {
+                    pointer.tx = (e.touches[0].clientX / window.innerWidth - 0.5) * 2;
+                    pointer.ty = (e.touches[0].clientY / window.innerHeight - 0.5) * 2;
+                }
+            }, { passive: true });
+
+            // Fast ~1.3s Preloader Counter
+            let pct = 0;
+            const numEl = document.getElementById('preloader-num');
+            const barEl = document.getElementById('preloader-bar');
+            preloaderTimer = setInterval(() => {
+                pct += Math.floor(Math.random() * 14) + 9;
+                if (pct >= 100) {
+                    pct = 100;
+                    numEl.textContent = '100%';
+                    barEl.style.width = '100%';
+                    clearInterval(preloaderTimer);
+                    setTimeout(dismissPreloader, 180);
+                } else {
+                    numEl.textContent = String(pct).padStart(2, '0') + '%';
+                    barEl.style.width = pct + '%';
+                }
+            }, 45);
+        };
+    </script>
+</body>
+</html>
