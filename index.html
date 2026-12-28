@@ -1468,14 +1468,35 @@
             });
         });
 
-        document.getElementById('talk-form').addEventListener('submit', (e) => {
+        document.getElementById('talk-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const text = getBriefText();
             document.getElementById('ok-wa').href = `https://wa.me/917364898485?text=${text}`;
             document.getElementById('ok-mail').href = `mailto:pinakih25@gmail.com?subject=${encodeURIComponent('New Project Inquiry — Pinakshi & Co.')}&body=${text}`;
             document.getElementById('talk-form').classList.add('hidden');
             document.getElementById('talk-success').classList.remove('hidden');
-            showToast('Project brief prepared!');
+            try {
+                const res = await fetch('https://api.web3forms.com/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        access_key: 'f1056d4c-5ec8-4a5b-a599-42136b713206',
+                        subject: 'New Project Inquiry - Pinakshi & Co.',
+                        message: decodeURIComponent(text)
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('Brief sent to our inbox');
+                } else {
+                    showToast('Tap WhatsApp or Email below');
+                }
+            } catch (e) {
+                showToast('Tap WhatsApp or Email below');
+            }
         });
 
         function resetTalkForm() {
